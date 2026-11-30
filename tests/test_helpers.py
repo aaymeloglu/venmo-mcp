@@ -26,24 +26,36 @@ class TestUserBrief:
 
     def test_brief_fields(self):
         u = make_user("42", "alice", "Alice A")
-        assert server._user_brief(u) == {"id": "42", "username": "alice", "display_name": "Alice A"}
+        assert server._user_brief(u) == {
+            "id": "42",
+            "username": "alice",
+            "display_name": "Alice A",
+        }
 
 
 class TestSerializeTxnDirection:
     def test_pay_as_actor_is_sent(self):
-        t = make_txn(payment_type="pay", actor=make_user("me"), target=make_user("them"))
+        t = make_txn(
+            payment_type="pay", actor=make_user("me"), target=make_user("them")
+        )
         assert server._serialize_txn(t, "me")["direction"] == "sent"
 
     def test_pay_as_target_is_received(self):
-        t = make_txn(payment_type="pay", actor=make_user("them"), target=make_user("me"))
+        t = make_txn(
+            payment_type="pay", actor=make_user("them"), target=make_user("me")
+        )
         assert server._serialize_txn(t, "me")["direction"] == "received"
 
     def test_charge_as_actor_is_you_requested(self):
-        t = make_txn(payment_type="charge", actor=make_user("me"), target=make_user("them"))
+        t = make_txn(
+            payment_type="charge", actor=make_user("me"), target=make_user("them")
+        )
         assert server._serialize_txn(t, "me")["direction"] == "you_requested"
 
     def test_charge_as_target_is_requested_from_you(self):
-        t = make_txn(payment_type="charge", actor=make_user("them"), target=make_user("me"))
+        t = make_txn(
+            payment_type="charge", actor=make_user("them"), target=make_user("me")
+        )
         assert server._serialize_txn(t, "me")["direction"] == "requested_from_you"
 
 
@@ -64,6 +76,8 @@ class TestSerializeTxnShape:
         assert out["note"] == "May 29 cleaning"
         assert out["status"] == "settled"
         assert out["audience"] == "private"
-        assert out["actor"]["username"] == "andy"
-        assert out["target"]["username"] == "mariaandcrew"
-        assert out["date"] == "2026-06-08 02:51:03Z"
+        actor, target = out["actor"], out["target"]
+        assert actor is not None and target is not None
+        assert actor["username"] == "andy"
+        assert target["username"] == "mariaandcrew"
+        assert out["date"] == "2026-06-07 21:51:03-05:00"  # no raw json: epoch
